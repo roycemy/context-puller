@@ -3,9 +3,13 @@
   "name": "Context Puller",
   "version": "0.1.0",
   "description": "Pull your AI chat into a short summary you can paste into another AI.",
-  "permissions": ["storage", "clipboardWrite"],
+  "permissions": [
+    "storage",
+    "clipboardWrite"
+  ],
   "host_permissions": [
     "https://claude.ai/*",
+    "https://chatgpt.com/*",
     "https://oim3690-vert.vercel.app/*"
   ],
   "background": {
@@ -13,9 +17,20 @@
   },
   "content_scripts": [
     {
-      "matches": ["https://claude.ai/*"],
-      "js": ["src/selectors.js", "src/extract.js", "src/format.js", "src/content.js"],
-      "css": ["src/content.css"],
+      "matches": [
+        "https://claude.ai/*",
+        "https://chatgpt.com/*",
+        "https://chat.openai.com/*"
+      ],
+      "js": [
+        "src/selectors.js",
+        "src/extract.js",
+        "src/format.js",
+        "src/content.js"
+      ],
+      "css": [
+        "src/content.css"
+      ],
       "run_at": "document_idle"
     }
   ],
