@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Context Puller</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <h1>Context Puller</h1>
+    <p id="meta" class="meta"></p>
+  </header>
+  <p id="empty" class="empty" hidden>No summary yet. Open a chat on claude.ai and click "Pull context".</p>
+  <p id="trimmed" class="note" hidden>This was a long chat, so the middle was trimmed before summarizing.</p>
+  <pre id="summary" hidden></pre>
+  <div class="actions">
+    <button id="copy" type="button" disabled>Copy</button>
+    <span id="status" class="status" role="status"></span>
+  </div>
+  <script src="../src/format.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
