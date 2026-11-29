@@ -1,0 +1,19 @@
+{
+  "name": "context-puller",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Chrome extension: summarize an AI chat conversation into a paste-ready block",
+  "scripts": {
+    "test": "node --test tests/unit/",
+    "test:e2e": "node tests/e2e/extension.e2e.js",
+    "scan": "node scripts/secret-scan.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/roycemy/context-puller.git"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "jsdom": "^24.1.3"
+  }
+}

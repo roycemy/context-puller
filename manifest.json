@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "Context Puller",
+  "version": "0.1.0",
+  "description": "Pull your AI chat into a short summary you can paste into another AI.",
+  "permissions": ["storage", "clipboardWrite"],
+  "host_permissions": [
+    "https://claude.ai/*",
+    "https://oim3690-vert.vercel.app/*"
+  ],
+  "background": {
+    "service_worker": "src/background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://claude.ai/*"],
+      "js": ["src/selectors.js", "src/extract.js", "src/format.js", "src/content.js"],
+      "css": ["src/content.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_title": "Context Puller",
+    "default_popup": "popup/popup.html"
+  }
+}
