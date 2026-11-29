@@ -144,3 +144,40 @@ test("trim: cuts on line breaks so lines are not chopped", () => {
   assert.match(head.split("\n").pop(), /^line \d+ x{40}$/);
   assert.match(tail.split("\n")[0], /^line \d+ x{40}$/);
 });
+
+// ChatGPT
+
+const chatgpt = Sel.SITES.chatgpt;
+
+test("chatgpt fixture: finds 4 labeled turns in order", () => {
+  const doc = loadFixture("chatgpt-sample.html");
+  const out = X.extractConversation(doc, chatgpt);
+  assert.equal(out.method, "messages");
+  assert.deepEqual(out.turns.map((t) => t.role), ["User", "Assistant", "User", "Assistant"]);
+  assert.match(out.text, /^User: Help me write a short monthly investor update/);
+  assert.match(out.text, /- MRR: \$6,200\n- Churn/);
+});
+
+test("chatgpt fixture: strips UI noise", () => {
+  const doc = loadFixture("chatgpt-sample.html");
+  const { text } = X.extractConversation(doc, chatgpt);
+  for (const junk of [/You said/, /ChatGPT said/, /^Copy$/m, /Good response/, /Read aloud/, /Regenerate/, /Ask anything/, /ChatGPT can make mistakes/, /Logo ideas/]) {
+    assert.doesNotMatch(text, junk, `should not contain ${junk}`);
+  }
+});
+
+test("chatgpt fixture: container fallback when role attributes go away", () => {
+  const doc = loadFixture("chatgpt-sample.html");
+  const out = X.extractConversation(doc, { ...chatgpt, messages: [] });
+  assert.equal(out.method, "container");
+  assert.match(out.text, /investor update/);
+  assert.match(out.text, /Word count is 112/);
+  assert.doesNotMatch(out.text, /Logo ideas/);
+});
+
+test("siteForHost maps hostnames to the right site", () => {
+  assert.equal(Sel.siteForHost("claude.ai").key, "claude");
+  assert.equal(Sel.siteForHost("chatgpt.com").key, "chatgpt");
+  assert.equal(Sel.siteForHost("chat.openai.com").key, "chatgpt");
+  assert.equal(Sel.siteForHost("example.com"), null);
+});

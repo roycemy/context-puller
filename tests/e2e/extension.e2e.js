@@ -11,6 +11,7 @@ const { chromium } = require("playwright");
 
 const ROOT = path.join(__dirname, "..", "..");
 const FIXTURE = fs.readFileSync(path.join(ROOT, "tests", "fixtures", "claude-sample.html"), "utf8");
+const GPT_FIXTURE = fs.readFileSync(path.join(ROOT, "tests", "fixtures", "chatgpt-sample.html"), "utf8");
 const BACKEND = "https://oim3690-vert.vercel.app/api/ask";
 
 const MOCK_SUMMARY = `Goal:
@@ -71,9 +72,12 @@ async function main() {
     const body = url.includes("/empty") ? "<html><body><main></main></body></html>" : FIXTURE;
     return route.fulfill({ status: 200, contentType: "text/html", body });
   });
-  await context.grantPermissions(["clipboard-read", "clipboard-write"], {
-    origin: "https://claude.ai",
-  });
+  await context.route("https://chatgpt.com/**", (route) =>
+    route.fulfill({ status: 200, contentType: "text/html", body: GPT_FIXTURE })
+  );
+  for (const origin of ["https://claude.ai", "https://chatgpt.com"]) {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin });
+  }
 
   let [worker] = context.serviceWorkers();
   if (!worker) worker = await context.waitForEvent("serviceworker", { timeout: 10000 });
@@ -159,6 +163,29 @@ async function main() {
       null,
       { timeout: 5000 }
     );
+  });
+
+  await step("chatgpt: button works and popup says From ChatGPT", async () => {
+    backendMode = "ok";
+    const gpt = await context.newPage();
+    await gpt.goto("https://chatgpt.com/c/test-chat");
+    const gbtn = gpt.locator("#context-puller-btn");
+    await gbtn.waitFor({ timeout: 5000 });
+    await gbtn.click();
+    await gpt.waitForFunction(
+      () => document.querySelector("#context-puller-btn").textContent.startsWith("Copied!"),
+      null,
+      { timeout: 10000 }
+    );
+    assert.match(lastPrompt, /from ChatGPT/);
+    assert.match(lastPrompt, /User: Help me write a short monthly investor update/);
+    assert.doesNotMatch(lastPrompt, /You said/);
+    const popup = await context.newPage();
+    await popup.goto(`chrome-extension://${extensionId}/popup/popup.html`);
+    await popup.locator("#summary:not([hidden])").waitFor({ timeout: 5000 });
+    assert.match(await popup.locator("#meta").textContent(), /^From ChatGPT · /);
+    await popup.close();
+    await gpt.close();
   });
 
   if (!process.env.SKIP_TIMEOUT) {
