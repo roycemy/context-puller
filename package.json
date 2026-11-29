@@ -4,7 +4,7 @@
   "private": true,
   "description": "Chrome extension: summarize an AI chat conversation into a paste-ready block",
   "scripts": {
-    "test": "node --test tests/unit/",
+    "test": "node --test tests/unit/*.test.js",
     "test:e2e": "node tests/e2e/extension.e2e.js",
     "scan": "node scripts/secret-scan.js"
   },
