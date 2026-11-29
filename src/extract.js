@@ -32,10 +32,14 @@
     if (node.nodeType !== 1) return "";
     const tag = node.tagName;
     if (tag === "BR") return "\n";
-    if (tag === "PRE") return "\n" + node.textContent + "\n";
+    if (tag === "PRE") {
+      // Code blocks have a language label and copy button above <code>.
+      const code = node.querySelector("code");
+      return "\n" + (code || node).textContent + "\n";
+    }
     let inner = "";
     for (const child of node.childNodes) inner += nodeText(child);
-    if (tag === "LI") return "\n- " + inner.trim() + "\n";
+    if (tag === "LI") return "\n- " + inner.trim();
     if (BLOCK_TAGS.has(tag)) return "\n" + inner + "\n";
     return inner;
   }
