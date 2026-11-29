@@ -1,0 +1,125 @@
+<!doctype html>
+<!--
+  Test fixture that copies the structure of a claude.ai chat page
+  (Tailwind classes, data-testid="user-message", .font-claude-response,
+  data-is-streaming, action bar buttons outside the message, a sidebar
+  outside <main>, and the reply box). The conversation is made up.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Pricing page for Tidewater - Claude</title>
+</head>
+<body class="bg-bg-100 text-text-100 font-ui min-h-screen">
+  <div class="flex min-h-screen w-full">
+    <nav class="z-sidebar fixed left-0 h-screen w-72" aria-label="Sidebar">
+      <a href="/new" class="flex items-center">New chat</a>
+      <div class="text-text-300 text-xs">Recents</div>
+      <ul>
+        <li><a href="/chat/aaaa">Hiring plan draft</a></li>
+        <li><a href="/chat/bbbb">Pricing page for Tidewater</a></li>
+      </ul>
+      <button type="button">Royce M.</button>
+    </nav>
+
+    <main class="flex-1 relative">
+      <header class="sticky top-0 flex items-center">
+        <button type="button" data-testid="chat-menu-trigger">Pricing page for Tidewater</button>
+        <button type="button" data-testid="share-button">Share</button>
+      </header>
+
+      <div class="relative h-full flex-1 flex overflow-x-hidden overflow-y-scroll">
+        <div class="relative mx-auto flex h-full w-full max-w-3xl flex-1 flex-col md:px-2">
+          <div class="flex-1 flex flex-col gap-3 px-4 max-w-3xl mx-auto w-full pt-1">
+
+            <div data-test-render-count="1">
+              <div class="mb-1 mt-1">
+                <div class="group relative inline-flex gap-2 bg-bg-300 rounded-xl pl-2.5 py-2.5 break-words text-text-100 transition-all max-w-[75ch] flex-col">
+                  <div class="flex flex-row gap-2 relative">
+                    <div class="shrink-0"><div class="flex shrink-0 items-center justify-center rounded-full font-bold h-7 w-7 text-[12px] bg-text-200 text-bg-100">RM</div></div>
+                    <div data-testid="user-message" class="font-large !font-user-message grid grid-cols-1 gap-2 py-0.5 text-[0.9375rem] leading-6">
+                      <p class="whitespace-pre-wrap break-words">I'm launching Tidewater, a scheduling tool for small physical therapy clinics. I need a pricing page. Right now I'm thinking three tiers but I'm not sure about per-seat vs flat pricing.</p>
+                    </div>
+                  </div>
+                  <div class="absolute bottom-0 right-2 pointer-events-none">
+                    <button type="button" aria-label="Edit">Edit</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div data-test-render-count="1">
+              <div style="height: auto; opacity: 1; transform: none;">
+                <div data-is-streaming="false" class="group relative pb-8" style="opacity: 1; transform: none;">
+                  <div class="font-claude-response relative leading-[1.65rem] [&_pre>div]:bg-bg-000/50">
+                    <div>
+                      <div class="standard-markdown grid-cols-1 grid gap-2.5 [&_>_*]:min-w-0">
+                        <p class="whitespace-normal break-words">Good question to settle early. For clinics with 2 to 10 therapists, flat pricing per clinic is usually easier to sell than per seat, because the owner can predict the bill.</p>
+                        <p class="whitespace-normal break-words">A simple structure:</p>
+                        <ul class="[&amp;:not(:last-child)_ul]:pb-1 list-disc space-y-1.5 pl-7">
+                          <li class="whitespace-normal break-words">Solo: $49 per month, 1 provider</li>
+                          <li class="whitespace-normal break-words">Clinic: $149 per month, up to 8 providers</li>
+                          <li class="whitespace-normal break-words">Multi-site: custom pricing</li>
+                        </ul>
+                        <p class="whitespace-normal break-words">Want me to draft the page copy?</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="absolute bottom-0 right-0 flex items-center gap-1">
+                    <button type="button" data-testid="action-bar-copy" aria-label="Copy">Copy</button>
+                    <button type="button" aria-label="Give positive feedback">Give positive feedback</button>
+                    <button type="button" aria-label="Give negative feedback">Give negative feedback</button>
+                    <button type="button" data-testid="action-bar-retry" aria-label="Retry">Retry</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div data-test-render-count="1">
+              <div class="mb-1 mt-1">
+                <div class="group relative inline-flex gap-2 bg-bg-300 rounded-xl pl-2.5 py-2.5 break-words">
+                  <div class="flex flex-row gap-2 relative">
+                    <div data-testid="user-message" class="font-large !font-user-message grid grid-cols-1 gap-2 py-0.5">
+                      <p class="whitespace-pre-wrap break-words">Flat per clinic makes sense. Let's drop Multi-site for now, we don't have those customers yet. Also no free tier, I want a 14 day trial instead. Yes, draft the hero section.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div data-test-render-count="1">
+              <div>
+                <div data-is-streaming="false" class="group relative pb-8">
+                  <div class="font-claude-response relative leading-[1.65rem]">
+                    <div>
+                      <div class="standard-markdown grid-cols-1 grid gap-2.5">
+                        <p class="whitespace-normal break-words">Here's a first pass at the hero:</p>
+                        <pre class="code-block__code"><div class="flex justify-between"><span class="text-text-500">text</span><button type="button" aria-label="Copy code">Copy</button></div><code>Scheduling that fits how your clinic actually runs.
+Start your 14 day free trial. No credit card.</code></pre>
+                        <p class="whitespace-normal break-words">Two things still open: whether to show annual pricing, and whether the Clinic tier cap should be 8 or 10 providers.</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="absolute bottom-0 right-0 flex items-center gap-1">
+                    <button type="button" data-testid="action-bar-copy">Copy</button>
+                    <button type="button" data-testid="action-bar-retry">Retry</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <div class="sticky bottom-0 mx-auto w-full">
+        <fieldset class="flex w-full min-w-0 flex-col">
+          <div contenteditable="true" role="textbox" aria-label="Write your prompt to Claude" class="ProseMirror"><p data-placeholder="Reply to Claude..." class="is-empty is-editor-empty"><br></p></div>
+          <button type="button" aria-label="Send message">Send</button>
+        </fieldset>
+        <div class="text-text-300 text-center text-xs">Claude can make mistakes. Please double-check responses.</div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
