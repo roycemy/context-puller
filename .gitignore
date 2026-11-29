@@ -1,0 +1,20 @@
+# secrets
+.env
+.env*
+*.pem
+*.crx
+*.key
+
+# deps
+node_modules/
+
+# test artifacts
+test-results/
+playwright-report/
+coverage/
+*.log
+tests/.tmp/
+tests/screenshots/
+
+# os
+.DS_Store
