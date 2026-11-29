@@ -23,6 +23,19 @@
         '[role="log"]',
       ],
     },
+    chatgpt: {
+      name: "ChatGPT",
+      hosts: ["chatgpt.com", "chat.openai.com"],
+      messages: [
+        { selector: '[data-message-author-role="user"]', role: "User" },
+        { selector: '[data-message-author-role="assistant"]', role: "Assistant" },
+      ],
+      containers: [
+        'div:has(> article[data-testid^="conversation-turn-"])',
+        'div:has(> [data-testid^="conversation-turn-"])',
+        '[role="presentation"]',
+      ],
+    },
   };
 
   // Elements inside a message that are UI chrome, not conversation text.

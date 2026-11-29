@@ -1,0 +1,129 @@
+<!doctype html>
+<!--
+  Test fixture that copies the structure of a chatgpt.com chat page
+  (article[data-testid="conversation-turn-N"], data-message-author-role,
+  sr-only "You said:" headings, .markdown.prose answers, action buttons,
+  sidebar outside <main>, composer). The conversation is made up.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>ChatGPT - Investor update draft</title>
+</head>
+<body class="antialiased">
+  <div class="relative flex h-full w-full overflow-hidden">
+    <div class="bg-token-sidebar-surface-primary flex-shrink-0" id="stage-slideover-sidebar">
+      <nav aria-label="Chat history">
+        <a href="/">New chat</a>
+        <h2 class="sr-only">Chat history</h2>
+        <ol>
+          <li><a href="/c/1111">Investor update draft</a></li>
+          <li><a href="/c/2222">Logo ideas for Tidewater</a></li>
+        </ol>
+      </nav>
+    </div>
+
+    <div class="relative flex h-full max-w-full flex-1 flex-col overflow-hidden">
+      <main class="relative h-full w-full flex-1 overflow-auto transition-width" id="main">
+        <div role="presentation" class="composer-parent flex h-full flex-col focus-visible:outline-0">
+          <div class="flex-1 grow basis-auto overflow-y-auto">
+            <div class="flex flex-col text-sm md:pb-9">
+
+              <article class="w-full text-token-text-primary" dir="auto" data-testid="conversation-turn-1" data-scroll-anchor="false">
+                <h5 class="sr-only">You said:</h5>
+                <div class="m-auto text-base py-[18px] px-3">
+                  <div class="mx-auto flex flex-1 gap-4 text-base md:gap-5 lg:gap-6">
+                    <div class="group/conversation-turn relative flex w-full min-w-0 flex-col">
+                      <div class="flex-col gap-1 md:gap-3">
+                        <div class="flex max-w-full flex-col flex-grow">
+                          <div data-message-author-role="user" data-message-id="aaa1" dir="auto" class="min-h-8 text-message flex w-full flex-col items-end gap-2 whitespace-normal break-words">
+                            <div class="flex w-full flex-col gap-1 empty:hidden items-end rtl:items-start">
+                              <div class="relative max-w-[var(--user-chat-width,70%)] rounded-3xl bg-token-message-surface px-5 py-2.5">
+                                <div class="whitespace-pre-wrap">Help me write a short monthly investor update. We hit 40 paying clinics, MRR is $6,200, and we lost one clinic to a competitor.</div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="flex justify-end">
+                        <button aria-label="Edit message" class="rounded-lg"><svg width="24" height="24"></svg></button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </article>
+
+              <article class="w-full text-token-text-primary" dir="auto" data-testid="conversation-turn-2" data-scroll-anchor="false">
+                <h6 class="sr-only">ChatGPT said:</h6>
+                <div class="m-auto text-base py-[18px] px-3">
+                  <div class="mx-auto flex flex-1 gap-4 text-base">
+                    <div class="group/conversation-turn relative flex w-full min-w-0 flex-col agent-turn">
+                      <div class="flex-col gap-1 md:gap-3">
+                        <div class="flex max-w-full flex-col flex-grow">
+                          <div data-message-author-role="assistant" data-message-id="bbb2" dir="auto" class="min-h-8 text-message flex w-full flex-col items-end gap-2" data-message-model-slug="gpt-5">
+                            <div class="flex w-full flex-col gap-1 empty:hidden first:pt-[3px]">
+                              <div class="markdown prose w-full break-words dark:prose-invert light">
+                                <p>Here's a tight draft:</p>
+                                <p><strong>Tidewater update, November</strong></p>
+                                <ul>
+                                  <li>40 paying clinics</li>
+                                  <li>MRR: $6,200</li>
+                                  <li>Churn: 1 clinic, lost to a competitor on price</li>
+                                </ul>
+                                <p>Should I add an "asks" section?</p>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="flex min-h-[46px] justify-start">
+                        <button aria-label="Copy" data-testid="copy-turn-action-button">Copy</button>
+                        <button aria-label="Good response" data-testid="good-response-turn-action-button">Good response</button>
+                        <button aria-label="Bad response" data-testid="bad-response-turn-action-button">Bad response</button>
+                        <button aria-label="Read aloud">Read aloud</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </article>
+
+              <article class="w-full text-token-text-primary" dir="auto" data-testid="conversation-turn-3">
+                <h5 class="sr-only">You said:</h5>
+                <div class="m-auto text-base py-[18px] px-3">
+                  <div data-message-author-role="user" data-message-id="ccc3" class="min-h-8 text-message">
+                    <div class="whitespace-pre-wrap">Yes, add asks: intros to PT clinic chains in New England. Keep it under 150 words. Don't mention the competitor by name.</div>
+                  </div>
+                </div>
+              </article>
+
+              <article class="w-full text-token-text-primary" dir="auto" data-testid="conversation-turn-4">
+                <h6 class="sr-only">ChatGPT said:</h6>
+                <div class="m-auto text-base py-[18px] px-3">
+                  <div data-message-author-role="assistant" data-message-id="ddd4" class="min-h-8 text-message">
+                    <div class="markdown prose w-full break-words">
+                      <p>Updated. Asks: intros to PT clinic chains in New England. Word count is 112. The competitor is now just "a lower priced competitor".</p>
+                    </div>
+                  </div>
+                  <div class="flex justify-start">
+                    <button aria-label="Copy">Copy</button>
+                    <button aria-label="Regenerate">Regenerate</button>
+                  </div>
+                </div>
+              </article>
+
+            </div>
+          </div>
+
+          <div class="isolate w-full">
+            <form class="w-full" type="button">
+              <div id="prompt-textarea" contenteditable="true" class="ProseMirror"><p data-placeholder="Ask anything" class="placeholder"><br></p></div>
+              <button aria-label="Send prompt" data-testid="send-button">Send</button>
+            </form>
+            <div class="text-token-text-secondary text-center text-xs">ChatGPT can make mistakes. Check important info.</div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+</body>
+</html>
