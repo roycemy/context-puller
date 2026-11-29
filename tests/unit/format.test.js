@@ -92,8 +92,8 @@ test("buildPrompt puts instructions and the conversation in one string", () => {
 
 test("no em dashes in prompt or clipboard text", () => {
   const p = F.buildPrompt("x", { trimmed: true });
-  assert.ok(!p.includes("—"));
-  assert.ok(!F.buildClipboardBlock(MOCK_SUMMARY).includes("—"));
+  assert.ok(!p.includes("\u2014"));
+  assert.ok(!F.buildClipboardBlock(MOCK_SUMMARY).includes("\u2014"));
 });
 
 module.exports = { MOCK_SUMMARY, backendResponse };
