@@ -74,16 +74,16 @@ npm run scan        # quick secret scan before pushing
 | --- | --- | --- |
 | Empty | e2e: empty page shows "No conversation found" | Passed |
 | In use | e2e: click gives "Pulling...", then "Copied!"; backend gets the labeled chat; clipboard has the block; popup shows summary, source and time | Passed |
-| A page where it cannot run | Open a non-chat site and check for a button and the popup's "No summary yet" text | Not run yet. Needs real Chrome |
+| A page where it cannot run | e2e: open a real non-chat site (oim3690.github.io) and check there is no button, then check the popup's "No summary yet" text | Passed in headless Chromium. Not yet tried in my own Chrome |
 | Invalid input | Unit tests for noise stripping, plus the empty-page e2e test | Passed (27 of 27 unit tests) |
 | Loading | e2e: the button shows "Pulling..." while waiting | Passed |
 | Error | e2e: backend error shows "Backend failed, try again" | Passed |
 | Timeout | e2e: hung backend shows "Timed out after 30s" | Passed (30 seconds) |
-| Long answer | Unit tests for trimming over about 12,000 characters | Passed. Not yet tried on a real long chat |
+| Long answer | Unit tests for trimming, plus an e2e run on a fake chat over 12,000 characters: "Copied! (long chat, middle trimmed)", popup says trimmed, start and end kept, middle cut | Passed on a fake long chat. Not yet tried on a real long chat |
 | No key | `npm run scan`: no keys anywhere in the repo | Clean |
 | ChatGPT | e2e: button works and the popup says "From ChatGPT" | Passed |
 
-Result: 27 of 27 unit tests and 10 of 10 end-to-end tests passed. The fake pages copy the real page structure with made-up conversations.
+Result: 27 of 27 unit tests and 12 of 12 end-to-end tests passed. The fake pages copy the real page structure with made-up conversations.
 
 ## One AI output I didn't accept as-is
 
