@@ -13,6 +13,17 @@ const ROOT = path.join(__dirname, "..", "..");
 const FIXTURE = fs.readFileSync(path.join(ROOT, "tests", "fixtures", "claude-sample.html"), "utf8");
 const GPT_FIXTURE = fs.readFileSync(path.join(ROOT, "tests", "fixtures", "chatgpt-sample.html"), "utf8");
 const BACKEND = "https://oim3690-vert.vercel.app/api/ask";
+const OTHER_SITE = "https://oim3690.github.io/"; // a real site that is not a chat
+
+// A long fake chat (over 12,000 characters) in the same claude.ai structure.
+function longChatPage() {
+  const turns = [];
+  for (let i = 0; i < 60; i++) {
+    turns.push(`<div data-testid="user-message"><p>Question ${i}: should the Clinic tier include feature ${i}? ${"Some background detail. ".repeat(4)}</p></div>`);
+    turns.push(`<div class="font-claude-response"><div class="standard-markdown"><p>Answer ${i}: ${"Here is a longer explanation of the tradeoff. ".repeat(5)}</p></div></div>`);
+  }
+  return `<html><body><main>${turns.join("\n")}</main></body></html>`;
+}
 
 const MOCK_SUMMARY = `Goal:
 - Build a pricing page for Tidewater
@@ -69,7 +80,9 @@ async function main() {
   });
   await context.route("https://claude.ai/**", (route) => {
     const url = route.request().url();
-    const body = url.includes("/empty") ? "<html><body><main></main></body></html>" : FIXTURE;
+    let body = FIXTURE;
+    if (url.includes("/empty")) body = "<html><body><main></main></body></html>";
+    if (url.includes("/long")) body = longChatPage();
     return route.fulfill({ status: 200, contentType: "text/html", body });
   });
   await context.route("https://chatgpt.com/**", (route) =>
@@ -85,6 +98,24 @@ async function main() {
 
   const page = await context.newPage();
   const btn = page.locator("#context-puller-btn");
+
+  // Runs first, while no summary has been saved yet. Uses a real public
+  // site (not a fixture), so set NO_NETWORK=1 to skip it when offline.
+  if (!process.env.NO_NETWORK) {
+    await step("page where it cannot run: no button on a real non-chat site, popup is empty", async () => {
+      const other = await context.newPage();
+      await other.goto(OTHER_SITE, { timeout: 20000 });
+      await other.waitForTimeout(2500); // longer than the 2s re-check in content.js
+      assert.equal(await other.locator("#context-puller-btn").count(), 0, "button showed up");
+      const popup = await context.newPage();
+      await popup.goto(`chrome-extension://${extensionId}/popup/popup.html`);
+      assert.equal(await popup.locator("#empty").isVisible(), true);
+      assert.match(await popup.locator("#empty").textContent(), /^No summary yet\. Open a chat on claude\.ai or chatgpt\.com/);
+      assert.equal(await popup.locator("#copy").isDisabled(), true);
+      await popup.close();
+      await other.close();
+    });
+  }
 
   await step("extension loads and service worker starts", async () => {
     assert.match(worker.url(), /^chrome-extension:\/\/[a-p]{32}\/src\/background\.js$/);
@@ -186,6 +217,27 @@ async function main() {
     assert.match(await popup.locator("#meta").textContent(), /^From ChatGPT · /);
     await popup.close();
     await gpt.close();
+  });
+
+  await step("long chat: 'Copied! (long chat, middle trimmed)' and popup says trimmed", async () => {
+    backendMode = "ok";
+    await page.goto("https://claude.ai/chat/long");
+    await btn.waitFor();
+    await btn.click();
+    await page.waitForFunction(
+      () => document.querySelector("#context-puller-btn").textContent === "Copied! (long chat, middle trimmed)",
+      null,
+      { timeout: 10000 }
+    );
+    assert.match(lastPrompt, /\[middle trimmed\]/);
+    assert.match(lastPrompt, /User: Question 0:/, "start of the chat should be kept");
+    assert.match(lastPrompt, /Answer 59:/, "end of the chat should be kept");
+    assert.doesNotMatch(lastPrompt, /Question 30:/, "middle should be cut");
+    const popup = await context.newPage();
+    await popup.goto(`chrome-extension://${extensionId}/popup/popup.html`);
+    await popup.locator("#summary:not([hidden])").waitFor({ timeout: 5000 });
+    assert.equal(await popup.locator("#trimmed").isVisible(), true);
+    await popup.close();
   });
 
   if (!process.env.SKIP_TIMEOUT) {
