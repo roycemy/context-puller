@@ -87,15 +87,21 @@ Result: 27 of 27 unit tests and 10 of 10 end-to-end tests passed. The fake pages
 
 ## One AI output I didn't accept as-is
 
-> TODO: write this up myself. What the AI generated, why I didn't accept it, and what I changed.
->
-> Commit: TODO (link to the commit)
+The first version of the extraction code ([`4842c28`](https://github.com/roycemy/context-puller/commit/4842c28)) pulled out text that was wrong in two ways.
 
-Candidates from the build session (pick one):
+1. **List items had blank lines between them.** A three-item list like the pricing tiers came out double-spaced. That wastes characters and makes the chat look like separate paragraphs.
+2. **Code blocks had their label glued on.** On claude.ai, a code block has a small language label ("text", "python") and a Copy button above the code. The extractor merged the label into the first line of code. "Scheduling that fits how your clinic actually runs" came out as "textScheduling that fits how your clinic actually runs."
 
-- **Extraction bugs in the first version.** The first version of extraction ([`4842c28`](https://github.com/roycemy/context-puller/commit/4842c28)) put blank lines between list items. It also glued the code block's language label onto the code, so you got `textScheduling that fits...`. I found this by reading the actual output, not from a failing test. Fixed in [`a479946`](https://github.com/roycemy/context-puller/commit/a479946), with two new tests added.
-- **Permissions in the manifest.** The plan listed `activeTab`, but the manifest in [`78beb59`](https://github.com/roycemy/context-puller/commit/78beb59) left it out because the content script is declared up front and doesn't need it. Worth checking whether I agree with that call.
-- **Em dash in a test file.** The no-em-dash test itself had a literal em dash character in it ([`bae6630`](https://github.com/roycemy/context-puller/commit/bae6630)), which broke my "no em dashes anywhere" rule. Fixed in [`17490a9`](https://github.com/roycemy/context-puller/commit/17490a9).
+**How I knew:** the bugs only showed up when I printed the extracted text and read it line by line. That is when the doubled spacing and "textScheduling" stood out. At that point nothing was checking the shape of the output, because the unit tests came later.
+
+**What changed** ([`a479946`](https://github.com/roycemy/context-puller/commit/a479946)):
+
+- List items no longer add an extra line break at the end.
+- For code blocks, the extractor reads only the `<code>` element, so the label and the Copy button are skipped.
+
+I added the unit tests afterward, in [`bae6630`](https://github.com/roycemy/context-puller/commit/bae6630). Two of them ("list items stay on back-to-back lines" and "code block keeps code, drops the language label") fail if either bug comes back.
+
+**What I took from it:** a test only helps if it checks the right thing. I had to look at what was actually going to the backend.
 
 ## User test
 
