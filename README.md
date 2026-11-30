@@ -87,21 +87,16 @@ Result: 27 of 27 unit tests and 12 of 12 end-to-end tests passed. The fake pages
 
 ## One AI output I didn't accept as-is
 
-The first version of the extraction code ([`4842c28`](https://github.com/roycemy/context-puller/commit/4842c28)) pulled out text that was wrong in two ways.
+The first version of the extraction code ([`4842c28`](https://github.com/roycemy/context-puller/commit/4842c28)) pulled the right messages, but the text came out wrong in two ways:
 
-1. **List items had blank lines between them.** A three-item list like the pricing tiers came out double-spaced. That wastes characters and makes the chat look like separate paragraphs.
-2. **Code blocks had their label glued on.** On claude.ai, a code block has a small language label ("text", "python") and a Copy button above the code. The extractor merged the label into the first line of code. "Scheduling that fits how your clinic actually runs" came out as "textScheduling that fits how your clinic actually runs."
+1. **List items had blank lines between them.** A three-item list like the pricing tiers came out double-spaced, which wastes characters and makes one message look like separate paragraphs.
+2. **Code blocks had their label glued on.** On claude.ai a code block has a small language label ("text", "python") and a Copy button above the code. The extractor merged the label into the first line of code. So "Scheduling that fits how your clinic actually runs" came out as "textScheduling that fits how your clinic actually runs."
 
-**How I knew:** the bugs only showed up when I printed the extracted text and read it line by line. That is when the doubled spacing and "textScheduling" stood out. At that point nothing was checking the shape of the output, because the unit tests came later.
+**How I knew:** I printed the text pulled from the fake claude.ai page and read it line by line. That's where the doubled spacing and "textScheduling" showed up.
 
-**What changed** ([`a479946`](https://github.com/roycemy/context-puller/commit/a479946)):
+**What changed** ([`a479946`](https://github.com/roycemy/context-puller/commit/a479946)): list items no longer add an extra line break, and code blocks are read from the `<code>` element only, so the label and Copy button get skipped. The unit tests came after the fix, in [`bae6630`](https://github.com/roycemy/context-puller/commit/bae6630). Two of them ("list items stay on back-to-back lines" and "code block keeps code, drops the language label") check for exactly these bugs, so they'll fail if either one comes back.
 
-- List items no longer add an extra line break at the end.
-- For code blocks, the extractor reads only the `<code>` element, so the label and the Copy button are skipped.
-
-I added the unit tests afterward, in [`bae6630`](https://github.com/roycemy/context-puller/commit/bae6630). Two of them ("list items stay on back-to-back lines" and "code block keeps code, drops the language label") fail if either bug comes back.
-
-**What I took from it:** a test only helps if it checks the right thing. I had to look at what was actually going to the backend.
+**What I took from it:** the code finding the right messages didn't mean the text was right. I had to read what was actually going to the backend.
 
 ## User test
 
