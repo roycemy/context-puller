@@ -31,3 +31,26 @@ One limit I already know about: on really long chats it only grabs what's loaded
 ## How I'll know it works
 
 I'll take a long, messy Claude conversation, click the button, paste the result into a fresh ChatGPT chat, and ask a follow-up. If ChatGPT answers like it was there the whole time, it works.
+
+---
+
+## Added after the first commit: states and tests
+
+*This section and the one below were added after the proposal was first committed. The AI agent drafted them from what the extension actually does, so they are not part of my original text.*
+
+| State | What I do | What I should see |
+| --- | --- | --- |
+| Empty | Click "Pull context" on a claude.ai page with no messages | The button says "No conversation found" and "Open a chat with some messages first." |
+| In use | Click "Pull context" on a chat with messages | "Pulling...", then "Copied!". The clipboard holds the "Context from my previous AI conversation" block |
+| A page where it cannot run | Open any other site, such as a news page | No button appears. The popup says "No summary yet. Open a chat on claude.ai or chatgpt.com and click "Pull context"." |
+| Invalid input | Click it on a chat that has only interface text such as "Copy" or "Retry" | "No conversation found" |
+| Loading | Click and watch the button | It says "Pulling..." and cannot be clicked again until it finishes |
+| Error | Make the backend fail | "Backend failed, try again" |
+| Timeout | Make the backend hang | "Timed out after 30s" |
+| Long answer | Use a chat over about 12,000 characters | "Copied! (long chat, middle trimmed)", and the popup says the middle was trimmed |
+| No key | Look for a place to enter an API key | There isn't one. The key stays on my Vercel backend |
+
+## Added after the first commit: what changed from this proposal
+
+This proposal said ChatGPT support was out of scope for the first night, and that the button was for claude.ai. The extension now also runs on chatgpt.com and chat.openai.com. I added it after the Claude version worked, as the proposal said I might.
+

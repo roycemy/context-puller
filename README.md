@@ -53,16 +53,37 @@ Latest state:
 - The backend summarizes it into four sections. The extension saves the result in `chrome.storage.local` and copies it to the clipboard.
 - **No API keys are in the extension.** The key stays on my Vercel backend.
 
+## Where it runs, and why
+
+Only on `claude.ai`, `chatgpt.com` and `chat.openai.com`, because those are the chats it reads. It also calls my backend at `oim3690-vert.vercel.app` to summarize. Nothing else is in `host_permissions`.
+
+Live page with the install steps: https://roycemy.github.io/context-puller/
+
 ## Tests
+
+Every state from [PROPOSAL.md](PROPOSAL.md) has a test. I ran them on 2026-11-30 on a fresh clone of this repo, loading the unpacked extension in headless Chromium, with the backend mocked and the pages being the fake ones in `tests/fixtures/`. They have **not** been run on the real claude.ai or chatgpt.com yet.
 
 ```bash
 npm install
 npm test            # 27 unit tests (extraction, noise stripping, trimming, clipboard block)
-npm run test:e2e    # loads the real extension in Chromium against fake claude.ai / chatgpt.com pages
+npm run test:e2e    # loads the unpacked extension in Chromium against fake claude.ai / chatgpt.com pages
 npm run scan        # quick secret scan before pushing
 ```
 
-The e2e test mocks the backend, so it doesn't need the internet. The fake pages are in `tests/fixtures/` and copy the real page structure with made-up conversations.
+| State | Test | What happened |
+| --- | --- | --- |
+| Empty | e2e: empty page shows "No conversation found" | Passed |
+| In use | e2e: click gives "Pulling...", then "Copied!"; backend gets the labeled chat; clipboard has the block; popup shows summary, source and time | Passed |
+| A page where it cannot run | Open a non-chat site and check for a button and the popup's "No summary yet" text | Not run yet. Needs real Chrome |
+| Invalid input | Unit tests for noise stripping, plus the empty-page e2e test | Passed (27 of 27 unit tests) |
+| Loading | e2e: the button shows "Pulling..." while waiting | Passed |
+| Error | e2e: backend error shows "Backend failed, try again" | Passed |
+| Timeout | e2e: hung backend shows "Timed out after 30s" | Passed (30 seconds) |
+| Long answer | Unit tests for trimming over about 12,000 characters | Passed. Not yet tried on a real long chat |
+| No key | `npm run scan`: no keys anywhere in the repo | Clean |
+| ChatGPT | e2e: button works and the popup says "From ChatGPT" | Passed |
+
+Result: 27 of 27 unit tests and 10 of 10 end-to-end tests passed. The fake pages copy the real page structure with made-up conversations.
 
 ## One AI output I didn't accept as-is
 
@@ -76,7 +97,7 @@ Candidates from the build session (pick one):
 - **Permissions in the manifest.** The plan listed `activeTab`, but the manifest in [`78beb59`](https://github.com/roycemy/context-puller/commit/78beb59) left it out because the content script is declared up front and doesn't need it. Worth checking whether I agree with that call.
 - **Em dash in a test file.** The no-em-dash test itself had a literal em dash character in it ([`bae6630`](https://github.com/roycemy/context-puller/commit/bae6630)), which broke my "no em dashes anywhere" rule. Fixed in [`17490a9`](https://github.com/roycemy/context-puller/commit/17490a9).
 
-## Testing and what I changed
+## User test
 
 > TODO
 >

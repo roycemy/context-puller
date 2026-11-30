@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Context Puller</title>
+  <style>
+    body { max-width: 40rem; margin: 2rem auto; padding: 0 1rem; font: 18px/1.5 Georgia, serif; color: #1a1a1a; background: #fbfaf7; }
+    h1, h2 { line-height: 1.2; }
+    code { background: #eee9de; padding: 0.1em 0.3em; }
+    a { color: #0b3d91; }
+    .download { display: inline-block; margin: 0.5rem 0; padding: 0.6rem 1rem; background: #1a1a1a; color: #fff; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <h1>Context Puller</h1>
+  <p>A Chrome extension for when you switch AI chats. Click one button on claude.ai or chatgpt.com and it copies a short summary of your conversation: your goal, what you decided, what is still open, and where you left off. Paste it into the next AI and keep going.</p>
+
+  <p><a class="download" href="https://github.com/roycemy/context-puller/archive/refs/heads/main.zip">Download the extension (ZIP)</a></p>
+
+  <h2>Install</h2>
+  <ol>
+    <li>Download the ZIP above and unzip it, or run <code>git clone https://github.com/roycemy/context-puller.git</code>.</li>
+    <li>Open Chrome and go to <code>chrome://extensions</code>.</li>
+    <li>Turn on <strong>Developer mode</strong> (top right).</li>
+    <li>Click <strong>Load unpacked</strong> and pick the <code>context-puller</code> folder (the one with <code>manifest.json</code> in it).</li>
+  </ol>
+  <p>There is no key to paste in.</p>
+
+  <h2>Use it</h2>
+  <ol>
+    <li>Open a chat on claude.ai or chatgpt.com.</li>
+    <li>Click <strong>Pull context</strong> in the bottom right corner and wait for <strong>Copied!</strong></li>
+    <li>Paste into the other AI. If the copy fails, click the extension icon and press Copy in the popup.</li>
+  </ol>
+
+  <h2>Where it runs, and why</h2>
+  <p>Only on claude.ai, chatgpt.com and chat.openai.com, because those are the chats it reads. It sends the chat text to a summarizing service I run on Vercel, so do not use it on a chat with anything private in it.</p>
+
+  <p><a href="https://github.com/roycemy/context-puller">Source and README on GitHub</a></p>
+</body>
+</html>
