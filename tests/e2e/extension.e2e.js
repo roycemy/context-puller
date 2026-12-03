@@ -11,6 +11,8 @@ const { chromium } = require("playwright");
 
 const ROOT = path.join(__dirname, "..", "..");
 const FIXTURE = fs.readFileSync(path.join(ROOT, "tests", "fixtures", "claude-sample.html"), "utf8");
+const GEMINI_FIXTURE = fs.readFileSync(path.join(ROOT, "tests", "fixtures", "gemini-sample.html"), "utf8");
+const UNKNOWN_FIXTURE = fs.readFileSync(path.join(ROOT, "tests", "fixtures", "unknown-llm-sample.html"), "utf8");
 const GPT_FIXTURE = fs.readFileSync(path.join(ROOT, "tests", "fixtures", "chatgpt-sample.html"), "utf8");
 const BACKEND = "https://oim3690-vert.vercel.app/api/ask";
 const OTHER_SITE = "https://oim3690.github.io/"; // a real site that is not a chat
@@ -88,7 +90,10 @@ async function main() {
   await context.route("https://chatgpt.com/**", (route) =>
     route.fulfill({ status: 200, contentType: "text/html", body: GPT_FIXTURE })
   );
-  for (const origin of ["https://claude.ai", "https://chatgpt.com"]) {
+  await context.route("https://gemini.google.com/**", (route) =>
+    route.fulfill({ status: 200, contentType: "text/html", body: GEMINI_FIXTURE })
+  );
+  for (const origin of ["https://claude.ai", "https://chatgpt.com", "https://gemini.google.com"]) {
     await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin });
   }
 
@@ -110,7 +115,7 @@ async function main() {
       const popup = await context.newPage();
       await popup.goto(`chrome-extension://${extensionId}/popup/popup.html`);
       assert.equal(await popup.locator("#empty").isVisible(), true);
-      assert.match(await popup.locator("#empty").textContent(), /^No summary yet\. Open a chat on claude\.ai or chatgpt\.com/);
+      assert.match(await popup.locator("#empty").textContent(), /^No summary yet\. Open an AI chat/);
       assert.equal(await popup.locator("#copy").isDisabled(), true);
       await popup.close();
       await other.close();
@@ -219,6 +224,25 @@ async function main() {
     await gpt.close();
   });
 
+  await step("gemini: the button also shows up there and sends a labeled chat", async () => {
+    backendMode = "ok";
+    const g = await context.newPage();
+    await g.goto("https://gemini.google.com/app");
+    const gbtn = g.locator("#context-puller-btn");
+    await gbtn.waitFor({ timeout: 5000 });
+    await gbtn.click();
+    await g.waitForFunction(
+      () => document.querySelector("#context-puller-btn").textContent.startsWith("Copied!"),
+      null,
+      { timeout: 10000 }
+    );
+    assert.match(lastPrompt, /from Gemini/);
+    assert.match(lastPrompt, /User: Plan a 4 day trip to Lisbon/);
+    assert.match(lastPrompt, /Assistant: Here is a rough split/);
+    assert.doesNotMatch(lastPrompt, /Old chat about taxes/);
+    await g.close();
+  });
+
   await step("long chat: 'Copied! (long chat, middle trimmed)' and popup says trimmed", async () => {
     backendMode = "ok";
     await page.goto("https://claude.ai/chat/long");
@@ -256,6 +280,68 @@ async function main() {
 
   await context.close();
   fs.rmSync(userDataDir, { recursive: true, force: true });
+
+  // Any-site path: the popup's "Pull from this page". Clicking the toolbar
+  // icon (which grants activeTab) can't be done from a test, so this loads a
+  // temporary copy of the extension that also has host access to the fake
+  // site. That tests the reading and sending code, not the activeTab grant.
+  await step("any site: popup pulls a chat from a site it has never heard of", async () => {
+    const copyDir = fs.mkdtempSync(path.join(os.tmpdir(), "cp-ext-copy-"));
+    for (const item of ["manifest.json", "src", "popup"]) {
+      fs.cpSync(path.join(ROOT, item), path.join(copyDir, item), { recursive: true });
+    }
+    const man = JSON.parse(fs.readFileSync(path.join(copyDir, "manifest.json"), "utf8"));
+    man.host_permissions.push("https://llm.example.org/*");
+    fs.writeFileSync(path.join(copyDir, "manifest.json"), JSON.stringify(man));
+
+    const dir2 = fs.mkdtempSync(path.join(os.tmpdir(), "cp-e2e2-"));
+    const ctx2 = await chromium.launchPersistentContext(dir2, {
+      channel: "chromium",
+      headless: true,
+      args: [`--disable-extensions-except=${copyDir}`, `--load-extension=${copyDir}`],
+    });
+    try {
+      let prompt2 = null;
+      await ctx2.route(BACKEND, (route) => {
+        prompt2 = JSON.parse(route.request().postData() || "{}").prompt;
+        return route.fulfill(backendOk());
+      });
+      await ctx2.route("https://llm.example.org/**", (route) =>
+        route.fulfill({ status: 200, contentType: "text/html", body: UNKNOWN_FIXTURE })
+      );
+      let [w2] = ctx2.serviceWorkers();
+      if (!w2) w2 = await ctx2.waitForEvent("serviceworker", { timeout: 10000 });
+      const id2 = new URL(w2.url()).host;
+
+      const site = await ctx2.newPage();
+      await site.goto("https://llm.example.org/chat");
+      await site.waitForTimeout(2500);
+      assert.equal(await site.locator("#context-puller-btn").count(), 0, "no automatic button on unknown sites");
+
+      const tabId = await w2.evaluate(async () => {
+        const tabs = await chrome.tabs.query({ url: "https://llm.example.org/*" });
+        return tabs[0].id;
+      });
+      const popup = await ctx2.newPage();
+      await popup.goto(`chrome-extension://${id2}/popup/popup.html`);
+      await popup.evaluate((id) => pullFromTab(id), tabId);
+
+      assert.match(prompt2, /from llm\.example\.org/);
+      assert.match(prompt2, /top 5 customers by revenue/);
+      assert.match(prompt2, /SELECT customer_id, SUM\(amount\)/);
+      assert.doesNotMatch(prompt2, /Old chat one/);
+      assert.doesNotMatch(prompt2, /^Retry$/m);
+      const meta = await popup.locator("#meta").textContent();
+      assert.match(meta, /^From llm\.example\.org · .* · about \d+ tokens$/);
+      assert.match(await popup.locator("#summary").textContent(), /^Context from my previous AI conversation:\nGoal:/);
+      assert.match(await popup.locator("#status").textContent(), /^(Copied!|Saved\. Press Copy\.).*no chat structure found/);
+      await popup.close();
+    } finally {
+      await ctx2.close();
+      fs.rmSync(dir2, { recursive: true, force: true });
+      fs.rmSync(copyDir, { recursive: true, force: true });
+    }
+  });
 
   console.log(results.join("\n"));
   const failed = results.filter((r) => r.startsWith("FAIL")).length;
