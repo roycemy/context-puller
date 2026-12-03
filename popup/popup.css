@@ -56,3 +56,7 @@ button {
 }
 button:disabled { opacity: 0.4; cursor: default; }
 .status { color: var(--muted); font-size: 12px; }
+
+.hint { color: var(--muted); font-size: 12px; margin: 6px 0 10px; }
+#pull-page { width: 100%; margin-top: 2px; }
+#pull-page:disabled { cursor: progress; }

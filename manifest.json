@@ -2,10 +2,12 @@
   "manifest_version": 3,
   "name": "Context Puller",
   "version": "0.1.0",
-  "description": "Pull your AI chat into a short summary you can paste into another AI.",
+  "description": "Pull your chat from any AI into a short summary you can paste into another AI.",
   "permissions": [
     "storage",
-    "clipboardWrite"
+    "clipboardWrite",
+    "activeTab",
+    "scripting"
   ],
   "host_permissions": [
     "https://claude.ai/*",
@@ -20,7 +22,13 @@
       "matches": [
         "https://claude.ai/*",
         "https://chatgpt.com/*",
-        "https://chat.openai.com/*"
+        "https://chat.openai.com/*",
+        "https://gemini.google.com/*",
+        "https://www.perplexity.ai/*",
+        "https://copilot.microsoft.com/*",
+        "https://grok.com/*",
+        "https://chat.deepseek.com/*",
+        "https://chat.mistral.ai/*"
       ],
       "js": [
         "src/selectors.js",
