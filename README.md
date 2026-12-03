@@ -1,8 +1,8 @@
 # Context Puller
 
-A Chrome extension that turns my AI chat into a short summary I can paste into a different AI.
+A Chrome extension that turns a chat from any AI into a short summary I can paste into a different AI.
 
-**I wish my browser would carry my conversation context to another AI when I'm on Claude or ChatGPT.**
+**I wish my browser would carry my conversation context to another AI when I'm on Claude or ChatGPT.** It now works on other AI sites too, and the summary is kept short so pasting it costs fewer credits.
 
 ## Who it's for
 
@@ -22,51 +22,68 @@ That's it. No build step, and no API key to paste in.
 
 ## How to use
 
-1. Open a chat on claude.ai (or chatgpt.com).
-2. Click the **Pull context** button in the bottom right corner.
+1. Open a chat on claude.ai, chatgpt.com, gemini.google.com, perplexity.ai, copilot.microsoft.com, grok.com, chat.deepseek.com or chat.mistral.ai. Click the **Pull context** button in the bottom right corner.
+2. On any other AI site, click the extension icon and press **Pull from this page**.
 3. Wait a few seconds until it says **Copied!**
 4. Paste into the other AI and keep going. If the copy didn't work, click the extension icon and hit **Copy** in the popup.
 
-The pasted block looks like this:
+The pasted block looks like this (real output from my backend, 493 characters):
 
 ```
 Context from my previous AI conversation:
-
 Goal:
-- ...
-
+- Add Tidewater waitlist page before March 3 launch.
+- Self-built form via Google Sheet.
 Key decisions:
-- ...
-
-Open questions:
-- ...
-
+- Build it yourself, not Typeform
+- Vercel serverless function posts to /api/waitlist
+- Skip double opt-in (US-only clinics)
+- Skip Mailchimp (price)
+- Added honeypot field "website"
+Open questions: none
 Latest state:
-- ...
+- Form HTML and function written.
+- Pending: Google Sheet credentials in Vercel settings.
+- Pending: test with fake signup.
 ```
+
+## Keeping the paste cheap
+
+Every word you paste into an AI costs credits, so the summary is kept short on purpose:
+
+- The prompt to my backend asks for at most 150 words, 15 words per bullet, and fragments instead of sentences.
+- The block has no blank lines, empty sections become "none" on one line, repeats are dropped, and each section keeps at most 6 bullets.
+- The popup shows a rough token count (characters divided by 4, so it is a guess).
+
+I tried it on one sample chat. The old format came out at 684 characters (about 171 tokens) and the new one at 493 (about 124 tokens), about 28 percent less. That is one run on one chat and the model's output changes every time, so treat it as a rough number. Shorter also means it can lose detail. In that run it dropped the rate limiting idea, and it wrote "US-only clinics" where the chat said New England. I added "keep exact places" to the prompt after that. Read the block before you paste it if the details matter.
 
 ## How it works
 
 - A **content script** adds the button, grabs the chat text from the page, and labels each turn as User or Assistant.
 - All the site-specific selectors live in `src/selectors.js`. If they stop matching, it falls back to the chat container, then to the whole `<main>` area.
+- On a site that isn't listed, the popup button injects the same extraction code into the open tab. It looks for common role attributes, then falls back to the page text without the sidebar, header and footer. Turns can't be labeled User or Assistant in that case.
 - The **service worker** (`src/background.js`) sends the text to my Ask AI backend on Vercel (`/api/ask`). The call happens there, not on the page, so CORS doesn't block it.
 - The backend summarizes it into four sections. The extension saves the result in `chrome.storage.local` and copies it to the clipboard.
 - **No API keys are in the extension.** The key stays on my Vercel backend.
 
 ## Where it runs, and why
 
-Only on `claude.ai`, `chatgpt.com` and `chat.openai.com`, because those are the chats it reads. It also calls my backend at `oim3690-vert.vercel.app` to summarize. Nothing else is in `host_permissions`.
+The button is added automatically on these sites: `claude.ai`, `chatgpt.com`, `chat.openai.com`, `gemini.google.com`, `www.perplexity.ai`, `copilot.microsoft.com`, `grok.com`, `chat.deepseek.com` and `chat.mistral.ai`. It also calls my backend at `oim3690-vert.vercel.app` to summarize.
+
+Permissions: `storage` (save the last summary), `clipboardWrite` (copy it), `activeTab` and `scripting` (so the popup button can read the one tab I'm on, only after I click it, on any site). `activeTab` does not give it access to other tabs or to sites I haven't clicked on.
+
+What gets sent: the visible chat text and the site name, to my backend, which passes it to an AI model to write the summary. Don't use it on chats with private information.
 
 Live page with the install steps: https://roycemy.github.io/context-puller/
 
 ## Tests
 
-Every state from [PROPOSAL.md](PROPOSAL.md) has a test. I ran them on 2026-11-30 on a fresh clone of this repo, loading the unpacked extension in headless Chromium, with the backend mocked and the pages being the fake ones in `tests/fixtures/`. They have **not** been run on the real claude.ai or chatgpt.com yet.
+Every state from [PROPOSAL.md](PROPOSAL.md) has a test. I ran them on 2026-11-30 on a fresh clone of this repo, loading the unpacked extension in headless Chromium, with the backend mocked and the pages being the fake ones in `tests/fixtures/`. They have **not** been run on the real claude.ai, chatgpt.com or any other real chat site yet.
 
 ```bash
 npm install
-npm test            # 27 unit tests (extraction, noise stripping, trimming, clipboard block)
-npm run test:e2e    # loads the unpacked extension in Chromium against fake claude.ai / chatgpt.com pages
+npm test            # 39 unit tests (extraction, noise stripping, trimming, clipboard block, any-site fallback)
+npm run test:e2e    # loads the unpacked extension in Chromium against fake claude.ai / chatgpt.com / gemini / unknown-site pages
 npm run scan        # quick secret scan before pushing
 ```
 
@@ -82,8 +99,10 @@ npm run scan        # quick secret scan before pushing
 | Long answer | Unit tests for trimming, plus an e2e run on a fake chat over 12,000 characters: "Copied! (long chat, middle trimmed)", popup says trimmed, start and end kept, middle cut | Passed on a fake long chat. Not yet tried on a real long chat |
 | No key | `npm run scan`: no keys anywhere in the repo | Clean |
 | ChatGPT | e2e: button works and the popup says "From ChatGPT" | Passed |
+| Gemini | e2e: button appears on a Gemini-shaped fake page and sends a labeled chat | Passed on a fake page written from memory. Not checked on the real site |
+| A site it doesn't know | e2e: popup "Pull from this page" on a fake unknown AI site | Passed, using a test copy of the extension that has host access to the fake site, because a test can't click the toolbar icon. The `activeTab` grant itself is not tested |
 
-Result: 27 of 27 unit tests and 12 of 12 end-to-end tests passed. The fake pages copy the real page structure with made-up conversations.
+Result: 39 of 39 unit tests and 14 of 14 end-to-end tests passed. The fake pages copy the real page structure with made-up conversations.
 
 ## One AI output I didn't accept as-is
 
@@ -110,6 +129,8 @@ The first version of the extraction code ([`4842c28`](https://github.com/roycemy
 
 ## Known limits
 
+- The selectors for Gemini, Perplexity, Copilot, Grok, DeepSeek and Le Chat are from memory and have not been checked on the real sites. For Perplexity, Grok, DeepSeek and Le Chat there are no message selectors at all, so they read the page area without User / Assistant labels.
+- On a site that isn't listed, the popup button reads the page text without labels and can pick up extra text. It also can't run on browser pages like `chrome://extensions`.
 - claude.ai and chatgpt.com change their page structure a lot. If the button says "No conversation found" on a real chat, the selectors in `src/selectors.js` probably need updating.
 - Long chats get trimmed. Over about 12,000 characters, it keeps the first ~2,000 (where the goal usually is) and the last ~10,000, and cuts the middle. The button and popup tell you when that happens.
 - It only sees messages that are loaded on the page. In a very long chat, scroll up first if you want older messages included.
