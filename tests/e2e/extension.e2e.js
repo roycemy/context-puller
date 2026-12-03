@@ -147,6 +147,14 @@ async function main() {
     );
   });
 
+  await step("after a pull, a 'Start new chat' link to claude.ai/new appears on the page", async () => {
+    const link = page.locator("#context-puller-new");
+    await link.waitFor({ state: "visible", timeout: 3000 });
+    assert.equal(await link.textContent(), "Start new chat");
+    assert.equal(await link.getAttribute("href"), "https://claude.ai/new");
+    assert.equal(await link.getAttribute("target"), "_blank");
+  });
+
   await step("backend got the labeled conversation in a single prompt field", async () => {
     assert.ok(lastPrompt, "no request reached the mocked backend");
     assert.match(lastPrompt, /Goal:\nKey decisions:\nOpen questions:\nLatest state:/);
@@ -172,6 +180,8 @@ async function main() {
     const meta = await popup.locator("#meta").textContent();
     assert.match(meta, /^From Claude · .*\d/);
     assert.equal(await popup.locator("#copy").isDisabled(), false);
+    assert.equal(await popup.locator("#new-chat").isVisible(), true, "Start new chat button");
+    assert.match(await popup.locator(".hint").last().textContent(), /starts making things up/);
     fs.mkdirSync(path.join(ROOT, "tests", "screenshots"), { recursive: true });
     await popup.setViewportSize({ width: 380, height: 420 });
     await popup.screenshot({ path: path.join(ROOT, "tests", "screenshots", "popup.png") });
@@ -240,6 +250,7 @@ async function main() {
     assert.match(lastPrompt, /User: Plan a 4 day trip to Lisbon/);
     assert.match(lastPrompt, /Assistant: Here is a rough split/);
     assert.doesNotMatch(lastPrompt, /Old chat about taxes/);
+    assert.equal(await g.locator("#context-puller-new").getAttribute("href"), "https://gemini.google.com/app");
     await g.close();
   });
 
@@ -261,6 +272,7 @@ async function main() {
     await popup.goto(`chrome-extension://${extensionId}/popup/popup.html`);
     await popup.locator("#summary:not([hidden])").waitFor({ timeout: 5000 });
     assert.equal(await popup.locator("#trimmed").isVisible(), true);
+    assert.match(await popup.locator("#trimmed").textContent(), /new chat may help/);
     await popup.close();
   });
 
@@ -335,6 +347,7 @@ async function main() {
       assert.match(meta, /^From llm\.example\.org · .* · about \d+ tokens$/);
       assert.match(await popup.locator("#summary").textContent(), /^Context from my previous AI conversation:\nGoal:/);
       assert.match(await popup.locator("#status").textContent(), /^(Copied!|Saved\. Press Copy\.).*no chat structure found/);
+      assert.equal(await popup.locator("#new-chat").isHidden(), true, "no new chat button for unknown sites");
       await popup.close();
     } finally {
       await ctx2.close();
