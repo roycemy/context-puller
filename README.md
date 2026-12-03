@@ -26,6 +26,7 @@ That's it. No build step, and no API key to paste in.
 2. On any other AI site, click the extension icon and press **Pull from this page**.
 3. Wait a few seconds until it says **Copied!**
 4. Paste into the other AI and keep going. If the copy didn't work, click the extension icon and hit **Copy** in the popup.
+5. Optional: click **Start new chat** to open a fresh chat on the same site first.
 
 The pasted block looks like this (real output from my backend, 493 characters):
 
@@ -46,6 +47,12 @@ Latest state:
 - Pending: Google Sheet credentials in Vercel settings.
 - Pending: test with fake signup.
 ```
+
+## When the AI starts going off the rails
+
+If an AI starts making things up, or forgets what you told it, that is a good time to restart. Click **Pull context**, then click **Start new chat** (it shows up next to the button after a pull, and also in the popup), and paste the block into the new chat. Long chats are where this tends to happen, so the popup also says so when a chat was long enough to be trimmed.
+
+The extension can't tell when an AI is hallucinating. There is no reliable sign on the page for that, so you have to notice it yourself. Also, the summary comes from the same chat, so if the AI already made something up, the summary can carry it over. Skim the block before you paste it, and delete anything that is wrong. "Start new chat" is only added for the listed sites, not for unknown ones, because I can't guess their new chat address.
 
 ## Keeping the paste cheap
 
@@ -82,7 +89,7 @@ Every state from [PROPOSAL.md](PROPOSAL.md) has a test. I ran them on 2026-11-30
 
 ```bash
 npm install
-npm test            # 39 unit tests (extraction, noise stripping, trimming, clipboard block, any-site fallback)
+npm test            # 41 unit tests (extraction, noise stripping, trimming, clipboard block, any-site fallback)
 npm run test:e2e    # loads the unpacked extension in Chromium against fake claude.ai / chatgpt.com / gemini / unknown-site pages
 npm run scan        # quick secret scan before pushing
 ```
@@ -99,10 +106,11 @@ npm run scan        # quick secret scan before pushing
 | Long answer | Unit tests for trimming, plus an e2e run on a fake chat over 12,000 characters: "Copied! (long chat, middle trimmed)", popup says trimmed, start and end kept, middle cut | Passed on a fake long chat. Not yet tried on a real long chat |
 | No key | `npm run scan`: no keys anywhere in the repo | Clean |
 | ChatGPT | e2e: button works and the popup says "From ChatGPT" | Passed |
+| Start new chat | e2e: after a pull on the Claude and Gemini fake pages, a "Start new chat" link points to that site's new chat page. The popup shows the button for those, and not for an unknown site | Passed. Not tried on the real sites, so the new chat addresses are unchecked |
 | Gemini | e2e: button appears on a Gemini-shaped fake page and sends a labeled chat | Passed on a fake page written from memory. Not checked on the real site |
 | A site it doesn't know | e2e: popup "Pull from this page" on a fake unknown AI site | Passed, using a test copy of the extension that has host access to the fake site, because a test can't click the toolbar icon. The `activeTab` grant itself is not tested |
 
-Result: 39 of 39 unit tests and 14 of 14 end-to-end tests passed. The fake pages copy the real page structure with made-up conversations.
+Result: 41 of 41 unit tests and 14 of 14 end-to-end tests passed. The fake pages copy the real page structure with made-up conversations.
 
 ## One AI output I didn't accept as-is
 
