@@ -152,7 +152,7 @@ async function main() {
 
   await step("clipboard has the ready-to-paste block", async () => {
     const clip = await page.evaluate(() => navigator.clipboard.readText());
-    assert.ok(clip.startsWith("Context from my previous AI conversation:\n\nGoal:"), clip);
+    assert.ok(clip.startsWith("Context from my previous AI conversation:\nGoal:"), clip);
     assert.match(clip, /Key decisions:\n- Flat pricing per clinic/);
     assert.match(clip, /Latest state:\n- Hero section drafted$/);
   });

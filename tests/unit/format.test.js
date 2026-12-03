@@ -30,7 +30,7 @@ function backendResponse(text) {
 
 test("buildClipboardBlock starts with the header and has all four sections", () => {
   const block = F.buildClipboardBlock(MOCK_SUMMARY);
-  assert.ok(block.startsWith("Context from my previous AI conversation:\n\n"));
+  assert.ok(block.startsWith("Context from my previous AI conversation:\nGoal:"));
   const order = ["Goal:", "Key decisions:", "Open questions:", "Latest state:"].map((h) =>
     block.indexOf(h)
   );
@@ -50,13 +50,13 @@ test("buildClipboardBlock normalizes markdown headings from the model", () => {
   const block = F.buildClipboardBlock(messy);
   assert.equal(
     block,
-    "Context from my previous AI conversation:\n\nGoal:\n- Ship it\n\nKey decisions:\n- Flat pricing\n\nOpen questions:\nnone yet\n\nLatest state:\n- Hero drafted"
+    "Context from my previous AI conversation:\nGoal:\n- Ship it\nKey decisions:\n- Flat pricing\nOpen questions:\nnone yet\nLatest state:\n- Hero drafted"
   );
 });
 
 test("buildClipboardBlock falls back to raw text if sections are missing", () => {
   const block = F.buildClipboardBlock("Just a paragraph with no headings.");
-  assert.equal(block, "Context from my previous AI conversation:\n\nJust a paragraph with no headings.");
+  assert.equal(block, "Context from my previous AI conversation:\nJust a paragraph with no headings.");
 });
 
 test("parseSections ignores bullets that start with a heading word", () => {
@@ -94,6 +94,47 @@ test("no em dashes in prompt or clipboard text", () => {
   const p = F.buildPrompt("x", { trimmed: true });
   assert.ok(!p.includes("\u2014"));
   assert.ok(!F.buildClipboardBlock(MOCK_SUMMARY).includes("\u2014"));
+});
+
+// Token savers
+
+test("block has no blank lines (every newline costs a token)", () => {
+  assert.doesNotMatch(F.buildClipboardBlock(MOCK_SUMMARY), /\n\n/);
+});
+
+test("an empty section is written inline as 'none', not as a bullet list", () => {
+  const block = F.buildClipboardBlock("Goal:\n- x\nKey decisions:\n- None\nOpen questions:\n- none.\nLatest state:\n- z");
+  assert.match(block, /Key decisions: none\n/);
+  assert.match(block, /Open questions: none\n/);
+  assert.doesNotMatch(block, /- None/i);
+});
+
+test("duplicate bullets are dropped and each section keeps at most 6", () => {
+  const many = Array.from({ length: 10 }, (_, i) => `- point ${i}`).join("\n");
+  const block = F.buildClipboardBlock(`Goal:\n- same\n- same\n- Same\nKey decisions:\n${many}\nOpen questions:\n- q\nLatest state:\n- l`);
+  assert.equal((block.match(/- same/gi) || []).length, 1);
+  assert.equal((block.match(/- point \d/g) || []).length, 6);
+  assert.match(block, /- point 5/);
+  assert.doesNotMatch(block, /- point 6/);
+});
+
+test("markdown bold markers are stripped", () => {
+  const block = F.buildClipboardBlock("Goal:\n- **Ship** the __page__\nKey decisions:\n- a\nOpen questions:\n- b\nLatest state:\n- c");
+  assert.match(block, /- Ship the page/);
+  assert.doesNotMatch(block, /\*\*|__/);
+});
+
+test("prompt asks for a short summary with word limits", () => {
+  const p = F.buildPrompt("x");
+  assert.match(p, /at most 150 words/i);
+  assert.match(p, /at most 15 words/i);
+  assert.match(p, /fragments/i);
+});
+
+test("estimateTokens is a rough chars / 4", () => {
+  assert.equal(F.estimateTokens(""), 0);
+  assert.equal(F.estimateTokens("abcd"), 1);
+  assert.equal(F.estimateTokens("a".repeat(401)), 101);
 });
 
 module.exports = { MOCK_SUMMARY, backendResponse };

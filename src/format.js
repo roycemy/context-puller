@@ -19,8 +19,10 @@
       "Key decisions:",
       "Open questions:",
       "Latest state:",
-      'Under each heading write 1 to 5 short bullet points starting with "- ". If a section has nothing, write "- None".',
-      "Be specific: keep names, numbers, tools, and things that were ruled out. No intro line, no closing line, no bold, no markdown headers.",
+      'Under each heading write short bullet points starting with "- ". If a section has nothing, write "- None".',
+      "Keep it very short: at most 150 words in total, at most 15 words per bullet, at most 5 bullets per section. Use fragments, not full sentences. No repeats.",
+      "Keep what the next AI needs: exact names, places, numbers, tools, constraints, what was decided, and what was ruled out. Drop greetings, explanations, and anything already obvious.",
+      "No intro line, no closing line, no bold, no markdown headers.",
       `The conversation is from ${siteName}. Turns start with "User:" or "Assistant:" when the speaker was known.`,
     ];
     if (trimmed) {
@@ -79,11 +81,47 @@
     return out;
   }
 
+  const MAX_BULLETS = 6;
+
+  // Tidy one section's lines: drop bold markers and repeats, cap the count.
+  function compactLines(text) {
+    const seen = new Set();
+    const out = [];
+    for (const raw of String(text).split("\n")) {
+      const line = raw.replace(/\*\*|__/g, "").trim();
+      if (!line) continue;
+      const key = line.replace(/^[-*]\s*/, "").toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push(line);
+    }
+    return out.slice(0, MAX_BULLETS);
+  }
+
+  function isNone(lines) {
+    return (
+      lines.length === 0 ||
+      (lines.length === 1 && /^[-*]?\s*none\.?$/i.test(lines[0]))
+    );
+  }
+
+  // Every newline and every word costs credits when this gets pasted, so
+  // the block has no blank lines and writes empty sections as "none".
   function buildClipboardBlock(summary) {
     const sections = parseSections(summary);
-    if (!sections) return `${CLIPBOARD_HEADER}\n\n${String(summary || "").trim()}`;
-    const body = SECTIONS.map((s) => `${s.heading}:\n${sections[s.key]}`).join("\n\n");
-    return `${CLIPBOARD_HEADER}\n\n${body}`;
+    if (!sections) return `${CLIPBOARD_HEADER}\n${String(summary || "").trim()}`;
+    const body = SECTIONS.map((sec) => {
+      const lines = compactLines(sections[sec.key]);
+      return isNone(lines)
+        ? `${sec.heading}: none`
+        : `${sec.heading}:\n${lines.join("\n")}`;
+    }).join("\n");
+    return `${CLIPBOARD_HEADER}\n${body}`;
+  }
+
+  // Rough guess (about 4 characters per token for English). Not exact.
+  function estimateTokens(text) {
+    return Math.ceil(String(text || "").length / 4);
   }
 
   const api = {
@@ -93,6 +131,7 @@
     parseAnswer,
     parseSections,
     buildClipboardBlock,
+    estimateTokens,
   };
   root.CPFormat = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
