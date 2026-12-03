@@ -1,0 +1,47 @@
+<!doctype html>
+<!--
+  Test fixture shaped like a gemini.google.com chat, written from memory of
+  its markup (custom elements user-query / model-response). It has NOT been
+  checked against the real site. The conversation is made up.
+-->
+<html lang="en">
+<head><meta charset="utf-8"><title>Gemini - Trip planning</title></head>
+<body>
+  <bard-sidenav>
+    <a href="/app">New chat</a>
+    <div class="conversation">Old chat about taxes</div>
+    <button type="button">Settings</button>
+  </bard-sidenav>
+  <main>
+    <chat-window>
+      <div class="chat-history">
+        <div class="conversation-container">
+          <user-query>
+            <div class="query-text"><p class="query-text-line">Plan a 4 day trip to Lisbon in May. Budget is 1500 euros, and I do not want to rent a car.</p></div>
+          </user-query>
+          <model-response>
+            <message-content class="model-response-text">
+              <div class="markdown markdown-main-panel">
+                <p>Here is a rough split: flights 350, hotel 600, food 300, transit 100, spare 150.</p>
+                <ul><li>Day 1: Alfama on foot</li><li>Day 2: Belem by tram</li></ul>
+              </div>
+            </message-content>
+            <div class="response-footer"><button type="button" aria-label="Copy">Copy</button><button type="button" aria-label="Good response">Good response</button></div>
+          </model-response>
+        </div>
+        <div class="conversation-container">
+          <user-query>
+            <div class="query-text"><p class="query-text-line">Swap day 2 for a Sintra day trip, and keep dinners under 25 euros.</p></div>
+          </user-query>
+          <model-response>
+            <message-content class="model-response-text">
+              <div class="markdown markdown-main-panel"><p>Done. Day 2 is Sintra by train, about 10 euros round trip. Dinner picks are all under 25 euros.</p></div>
+            </message-content>
+          </model-response>
+        </div>
+      </div>
+    </chat-window>
+    <div class="input-area"><rich-textarea><div contenteditable="true" aria-label="Enter a prompt here"><p><br></p></div></rich-textarea><button type="button">Send message</button></div>
+  </main>
+</body>
+</html>

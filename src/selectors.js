@@ -36,6 +36,72 @@
         '[role="presentation"]',
       ],
     },
+    // The sites below are written from memory of their markup and have NOT
+    // been checked on the real pages. Where a site has no known message
+    // selector, messages is empty and extraction falls back to the
+    // container, then <main>.
+    gemini: {
+      name: "Gemini",
+      hosts: ["gemini.google.com"],
+      messages: [
+        { selector: "user-query .query-text", role: "User" },
+        { selector: "user-query", role: "User" },
+        { selector: "model-response message-content", role: "Assistant" },
+        { selector: "model-response", role: "Assistant" },
+      ],
+      containers: [".chat-history", "chat-window"],
+    },
+    perplexity: {
+      name: "Perplexity",
+      hosts: ["www.perplexity.ai", "perplexity.ai"],
+      messages: [],
+      containers: ['[data-testid="thread"]', "main"],
+    },
+    copilot: {
+      name: "Copilot",
+      hosts: ["copilot.microsoft.com"],
+      messages: [
+        { selector: '[data-content="user-message"]', role: "User" },
+        { selector: '[data-content="ai-message"]', role: "Assistant" },
+      ],
+      containers: ['[data-content="conversation"]', "main"],
+    },
+    grok: {
+      name: "Grok",
+      hosts: ["grok.com"],
+      messages: [],
+      containers: ["main"],
+    },
+    deepseek: {
+      name: "DeepSeek",
+      hosts: ["chat.deepseek.com"],
+      messages: [],
+      containers: ["main"],
+    },
+    mistral: {
+      name: "Le Chat",
+      hosts: ["chat.mistral.ai"],
+      messages: [],
+      containers: ["main"],
+    },
+  };
+
+  // Used on any site that is not listed above (via the popup button). It
+  // only trusts common role attributes, then falls back to the page text.
+  const GENERIC = {
+    key: "generic",
+    name: "this page",
+    hosts: [],
+    allowBody: true,
+    messages: [
+      { selector: '[data-message-author-role="user"]', role: "User" },
+      { selector: '[data-message-author-role="assistant"]', role: "Assistant" },
+      { selector: '[data-role="user"]', role: "User" },
+      { selector: '[data-role="assistant"]', role: "Assistant" },
+      { selector: '[data-author="user"]', role: "User" },
+      { selector: '[data-author="assistant"]', role: "Assistant" },
+    ],
+    containers: ['[role="log"]'],
   };
 
   // Elements inside a message that are UI chrome, not conversation text.
@@ -87,7 +153,13 @@
     return null;
   }
 
-  const api = { SITES, NOISE_SELECTORS, NOISE_LINES, siteForHost };
+  // Known site if we have one, otherwise the generic fallback named after
+  // the host so the popup can say where the text came from.
+  function siteOrGeneric(hostname) {
+    return siteForHost(hostname) || { ...GENERIC, name: hostname || GENERIC.name };
+  }
+
+  const api = { SITES, GENERIC, NOISE_SELECTORS, NOISE_LINES, siteForHost, siteOrGeneric };
   root.CPSelectors = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

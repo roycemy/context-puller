@@ -15,9 +15,9 @@
   const TRIM_MARKER = "[middle trimmed]";
 
   // Copy the element, drop buttons / icons / hidden bits, return the clone.
-  function stripNoise(el) {
+  function stripNoise(el, extraSelectors = []) {
     const clone = el.cloneNode(true);
-    for (const sel of Sel.NOISE_SELECTORS) {
+    for (const sel of [...Sel.NOISE_SELECTORS, ...extraSelectors]) {
       clone.querySelectorAll(sel).forEach((n) => n.remove());
     }
     clone.querySelectorAll("[style]").forEach((n) => {
@@ -57,9 +57,13 @@
     return out.join("\n");
   }
 
-  function elementText(el) {
-    return cleanText(nodeText(stripNoise(el)));
+  function elementText(el, extraSelectors) {
+    return cleanText(nodeText(stripNoise(el, extraSelectors)));
   }
+
+  // When we have to read a whole page, leave out the parts that are
+  // clearly not the conversation.
+  const PAGE_CHROME = ["nav", "aside", "header", "footer", "form", "dialog"];
 
   function findMessages(doc, site) {
     const roles = new Map();
@@ -110,6 +114,11 @@
     const main = doc.querySelector("main");
     const text = main ? elementText(main) : "";
     if (text) return { method: "main", turns: [], text };
+    // Unknown sites (generic mode) can have no <main> at all.
+    if (site.allowBody && doc.body) {
+      const bodyText = elementText(doc.body, PAGE_CHROME);
+      if (bodyText) return { method: "body", turns: [], text: bodyText };
+    }
     return { method: "none", turns: [], text: "" };
   }
 

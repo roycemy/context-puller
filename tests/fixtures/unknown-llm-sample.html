@@ -1,0 +1,27 @@
+<!doctype html>
+<!--
+  Test fixture for an AI chat site the extension has never heard of. There
+  are no role attributes, so turns cannot be labeled. Made-up content.
+-->
+<html lang="en">
+<head><meta charset="utf-8"><title>Some Local LLM UI</title></head>
+<body>
+  <aside><h3>History</h3><ul><li>Old chat one</li><li>Old chat two</li></ul><button type="button">Settings</button></aside>
+  <div id="app">
+    <section class="thread">
+      <div class="bubble mine"><p>Write a SQL query for the top 5 customers by revenue last quarter.</p></div>
+      <div class="bubble bot">
+        <p>Assuming a table orders(customer_id, amount, created_at):</p>
+        <pre><code>SELECT customer_id, SUM(amount) AS revenue
+FROM orders
+WHERE created_at &gt;= date_trunc('quarter', now()) - interval '3 months'
+GROUP BY customer_id ORDER BY revenue DESC LIMIT 5;</code></pre>
+        <div class="tools"><button type="button">Copy</button><button type="button">Retry</button></div>
+      </div>
+      <div class="bubble mine"><p>Use Postgres and exclude refunded orders.</p></div>
+      <div class="bubble bot"><p>Added AND status != 'refunded'. Postgres syntax is already used above.</p></div>
+    </section>
+    <footer><textarea placeholder="Message"></textarea><button type="button">Send</button></footer>
+  </div>
+</body>
+</html>

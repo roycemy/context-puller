@@ -181,3 +181,67 @@ test("siteForHost maps hostnames to the right site", () => {
   assert.equal(Sel.siteForHost("chat.openai.com").key, "chatgpt");
   assert.equal(Sel.siteForHost("example.com"), null);
 });
+
+// Other AI sites and the any-site fallback
+
+test("siteOrGeneric: known hosts map to their site, unknown hosts get the generic one", () => {
+  assert.equal(Sel.siteOrGeneric("claude.ai").key, "claude");
+  assert.equal(Sel.siteOrGeneric("gemini.google.com").key, "gemini");
+  const g = Sel.siteOrGeneric("llm.example.org");
+  assert.equal(g.key, "generic");
+  assert.equal(g.name, "llm.example.org", "generic sites are named after the host");
+});
+
+test("siteForHost knows the other big AI sites", () => {
+  for (const [host, key] of [
+    ["gemini.google.com", "gemini"],
+    ["www.perplexity.ai", "perplexity"],
+    ["copilot.microsoft.com", "copilot"],
+    ["grok.com", "grok"],
+    ["chat.deepseek.com", "deepseek"],
+    ["chat.mistral.ai", "mistral"],
+  ]) {
+    assert.equal(Sel.siteForHost(host).key, key, host);
+  }
+});
+
+test("gemini fixture: labeled turns, no UI noise", () => {
+  const doc = loadFixture("gemini-sample.html");
+  const out = X.extractConversation(doc, Sel.SITES.gemini);
+  assert.equal(out.method, "messages");
+  assert.deepEqual(out.turns.map((t) => t.role), ["User", "Assistant", "User", "Assistant"]);
+  assert.match(out.text, /^User: Plan a 4 day trip to Lisbon/);
+  assert.match(out.text, /- Day 1: Alfama on foot\n- Day 2: Belem by tram/);
+  for (const junk of [/^Copy$/m, /Good response/, /Old chat about taxes/, /Enter a prompt/, /Send message/]) {
+    assert.doesNotMatch(out.text, junk, `should not contain ${junk}`);
+  }
+});
+
+test("unknown site: generic mode still gets the chat from <body> without labels", () => {
+  const doc = loadFixture("unknown-llm-sample.html");
+  const site = Sel.siteOrGeneric("llm.example.org");
+  const out = X.extractConversation(doc, site);
+  assert.ok(["container", "main", "body"].includes(out.method), out.method);
+  assert.match(out.text, /top 5 customers by revenue/);
+  assert.match(out.text, /SELECT customer_id, SUM\(amount\) AS revenue/);
+  assert.match(out.text, /exclude refunded orders/);
+  for (const junk of [/^Copy$/m, /^Retry$/m, /^Send$/m, /Old chat one/, /History/]) {
+    assert.doesNotMatch(out.text, junk, `should not contain ${junk}`);
+  }
+});
+
+test("generic mode uses role attributes when a site has them", () => {
+  const doc = loadFixture("chatgpt-sample.html");
+  const out = X.extractConversation(doc, Sel.siteOrGeneric("some-clone.example"));
+  assert.equal(out.method, "messages");
+  assert.deepEqual(out.turns.map((t) => t.role), ["User", "Assistant", "User", "Assistant"]);
+});
+
+test("only generic mode falls back to the whole <body>", () => {
+  const html = "<html><body><div>Hello there, this is a chat-like page with some words.</div></body></html>";
+  const doc = new JSDOM(html).window.document;
+  assert.equal(X.extractConversation(doc, claude).method, "none");
+  const g = X.extractConversation(doc, Sel.siteOrGeneric("x.example"));
+  assert.equal(g.method, "body");
+  assert.match(g.text, /Hello there/);
+});
