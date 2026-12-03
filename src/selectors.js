@@ -8,6 +8,7 @@
     claude: {
       name: "Claude",
       hosts: ["claude.ai"],
+      newChatUrl: "https://claude.ai/new",
       // Each entry tags matched elements with a role. Order does not matter,
       // matches are sorted into page order after the query.
       messages: [
@@ -26,6 +27,7 @@
     chatgpt: {
       name: "ChatGPT",
       hosts: ["chatgpt.com", "chat.openai.com"],
+      newChatUrl: "https://chatgpt.com/",
       messages: [
         { selector: '[data-message-author-role="user"]', role: "User" },
         { selector: '[data-message-author-role="assistant"]', role: "Assistant" },
@@ -43,6 +45,7 @@
     gemini: {
       name: "Gemini",
       hosts: ["gemini.google.com"],
+      newChatUrl: "https://gemini.google.com/app",
       messages: [
         { selector: "user-query .query-text", role: "User" },
         { selector: "user-query", role: "User" },
@@ -54,12 +57,14 @@
     perplexity: {
       name: "Perplexity",
       hosts: ["www.perplexity.ai", "perplexity.ai"],
+      newChatUrl: "https://www.perplexity.ai/",
       messages: [],
       containers: ['[data-testid="thread"]', "main"],
     },
     copilot: {
       name: "Copilot",
       hosts: ["copilot.microsoft.com"],
+      newChatUrl: "https://copilot.microsoft.com/",
       messages: [
         { selector: '[data-content="user-message"]', role: "User" },
         { selector: '[data-content="ai-message"]', role: "Assistant" },
@@ -69,18 +74,21 @@
     grok: {
       name: "Grok",
       hosts: ["grok.com"],
+      newChatUrl: "https://grok.com/",
       messages: [],
       containers: ["main"],
     },
     deepseek: {
       name: "DeepSeek",
       hosts: ["chat.deepseek.com"],
+      newChatUrl: "https://chat.deepseek.com/",
       messages: [],
       containers: ["main"],
     },
     mistral: {
       name: "Le Chat",
       hosts: ["chat.mistral.ai"],
+      newChatUrl: "https://chat.mistral.ai/chat",
       messages: [],
       containers: ["main"],
     },

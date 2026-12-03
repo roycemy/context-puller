@@ -78,6 +78,7 @@
         text,
         trimmed,
         siteName: site.name,
+        newChatUrl: site.newChatUrl,
         url: location.href,
       });
       if (!res.ok) {
@@ -86,6 +87,7 @@
         else setState(btn, "Backend failed, try again", "error", res.error);
         return;
       }
+      showNewChatLink();
       const copied = await copyText(res.record.block);
       const note = trimmed ? " (long chat, middle trimmed)" : "";
       if (copied) setState(btn, "Copied!" + note, "done");
@@ -95,6 +97,27 @@
     } finally {
       busy = false;
     }
+  }
+
+  // After a successful pull, offer a link to a fresh chat on this site so
+  // the next step (paste there) is one click. Hidden again after a while.
+  const NEW_ID = "context-puller-new";
+  let newChatTimer = null;
+  function showNewChatLink() {
+    if (!site.newChatUrl) return;
+    let a = document.getElementById(NEW_ID);
+    if (!a) {
+      a = document.createElement("a");
+      a.id = NEW_ID;
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.textContent = "Start new chat";
+      document.body.appendChild(a);
+    }
+    a.href = site.newChatUrl;
+    a.hidden = false;
+    clearTimeout(newChatTimer);
+    newChatTimer = setTimeout(() => (a.hidden = true), 20000);
   }
 
   function ensureButton() {

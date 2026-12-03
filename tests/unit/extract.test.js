@@ -245,3 +245,18 @@ test("only generic mode falls back to the whole <body>", () => {
   assert.equal(g.method, "body");
   assert.match(g.text, /Hello there/);
 });
+
+// Start new chat links
+
+test("every known site has an https new chat link on its own host", () => {
+  for (const [key, site] of Object.entries(Sel.SITES)) {
+    assert.ok(site.newChatUrl, `${key} has no newChatUrl`);
+    const u = new URL(site.newChatUrl);
+    assert.equal(u.protocol, "https:", key);
+    assert.ok(site.hosts.includes(u.hostname), `${key}: ${u.hostname} is not one of ${site.hosts}`);
+  }
+});
+
+test("generic sites have no new chat link (we cannot guess it)", () => {
+  assert.equal(Sel.siteOrGeneric("llm.example.org").newChatUrl, undefined);
+});

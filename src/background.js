@@ -54,6 +54,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         block: self.CPFormat.buildClipboardBlock(summary),
         siteName: msg.siteName,
         url: msg.url,
+        newChatUrl: msg.newChatUrl || null,
         trimmed: !!msg.trimmed,
         createdAt: new Date().toISOString(),
       };
