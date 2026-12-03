@@ -7,6 +7,7 @@ const els = {
   copy: document.getElementById("copy"),
   status: document.getElementById("status"),
   pullPage: document.getElementById("pull-page"),
+  newChat: document.getElementById("new-chat"),
 };
 
 let current = null;
@@ -29,6 +30,7 @@ function render(record) {
     els.summary.hidden = true;
     els.trimmed.hidden = true;
     els.copy.disabled = true;
+    els.newChat.hidden = true;
     els.meta.textContent = "";
     return;
   }
@@ -38,6 +40,7 @@ function render(record) {
   els.summary.textContent = block;
   els.trimmed.hidden = !current.trimmed;
   els.copy.disabled = false;
+  els.newChat.hidden = !current.newChatUrl;
   els.meta.textContent =
     `From ${current.siteName || "unknown site"} · ${formatTime(current.createdAt)}` +
     ` · about ${CPFormat.estimateTokens(block)} tokens`;
@@ -75,6 +78,7 @@ function readPage() {
     trimmed: t.trimmed,
     method: convo.method,
     siteName: site.name,
+    newChatUrl: site.newChatUrl,
     url: location.href,
   };
 }
@@ -107,6 +111,7 @@ async function pullFromTab(tabId) {
       text: page.text,
       trimmed: page.trimmed,
       siteName: page.siteName,
+      newChatUrl: page.newChatUrl,
       url: page.url,
     });
     if (!res || !res.ok) {
@@ -133,4 +138,8 @@ els.pullPage.addEventListener("click", async () => {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   if (!tab || tab.id == null) return say("No tab to read.");
   pullFromTab(tab.id);
+});
+
+els.newChat.addEventListener("click", () => {
+  if (current && current.newChatUrl) chrome.tabs.create({ url: current.newChatUrl });
 });

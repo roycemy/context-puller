@@ -13,12 +13,14 @@
   <button id="pull-page" type="button" class="primary">Pull from this page</button>
   <p class="hint">Works on any AI chat site. On Claude, ChatGPT, Gemini and a few others there is also a button on the page.</p>
   <p id="empty" class="empty" hidden>No summary yet. Open an AI chat and click "Pull context", or use the button above.</p>
-  <p id="trimmed" class="note" hidden>This was a long chat, so the middle was trimmed before summarizing.</p>
+  <p id="trimmed" class="note" hidden>This was a long chat, so the middle was trimmed before summarizing. Long chats are when AIs often lose track, so a new chat may help.</p>
   <pre id="summary" hidden></pre>
   <div class="actions">
     <button id="copy" type="button" disabled>Copy</button>
+    <button id="new-chat" type="button" class="secondary" hidden>Start new chat</button>
     <span id="status" class="status" role="status"></span>
   </div>
+  <p class="hint">Tip: if the AI starts making things up or forgetting what you said, pull context here, start a new chat, and paste it in.</p>
   <script src="../src/format.js"></script>
   <script src="popup.js"></script>
 </body>
